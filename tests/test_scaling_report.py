@@ -27,6 +27,7 @@ def write_records(results_dir: Path) -> None:
                 append_jsonl(metrics_path(results_dir), key | {
                     "metrics_version": METRICS_VERSION, "epochs": None, "local": local,
                     "global": global_rho + seed / 100, "triplet_acc": 0.6,
+                    "orphans": 0.01, "stranded": 0.02,
                 })
 
 
@@ -39,7 +40,8 @@ def test_scaling_report_ranks_by_combined_score(tmp_path):
     report = write_scaling_report(config).read_text()
     # ncvis: local (0.8 - 0.6) / 0.3 = 2/3, global (0.205 - 0.105) / 0.2 = 1/2 -> 0.58, ranked
     # above pca and mrs-umap (each best on one scale, worst on the other: 0.50).
-    row = "| ncvis-rinnd-default | 0.58 | 0.8000 ± 0.0000 | 0.205 ± 0.007 | 0.600 ± 0.000 | 10.5 | 1.0 |"
+    row = ("| ncvis-rinnd-default | 0.58 | 0.8000 ± 0.0000 | 0.205 ± 0.007 | 0.600 ± 0.000 "
+           "| 1.00% ± 0.00% | 2.00% ± 0.00% | 10.5 | 1.0 |")
     assert row in report
     table = report[report.index("## N = 10,000"):]
     assert table.index("ncvis-rinnd-default") < table.index("| pca |")

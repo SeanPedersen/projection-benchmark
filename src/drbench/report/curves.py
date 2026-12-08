@@ -5,6 +5,7 @@ from pathlib import Path
 
 from drbench import algorithms
 from drbench.config import Config
+from drbench.metrics import structure
 from drbench.report.plots import plot_curves
 from drbench.runner.evaluate import current_scores
 from drbench.runner.records import latest_by_key, read_jsonl, runs_path
@@ -28,7 +29,7 @@ def curve_points(results_dir: Path, datasets: tuple[str, ...]) -> list[dict]:
 
 def points_table(points: list[dict]) -> str:
     header = ["algorithm", "budget", "epochs", "wall s", "CPU s", "cores used", "peak MB",
-              "local", "global", "T@15", "C@15"]
+              "local", "global", "T@15", "C@15", "orphans", "stranded"]
     rows = [header, ["---"] * len(header)]
     for p in sorted(points, key=lambda p: (p["algorithm"], p["budget"])):
         rows.append([
@@ -36,6 +37,7 @@ def points_table(points: list[dict]) -> str:
             f"{p['fit_s']:.1f}", f"{p['cpu_s']:.0f}", f"{p['cpu_s'] / p['fit_s']:.1f}",
             f"{p['peak_rss_mb']:.0f}", f"{p['local']:.4f}", f"{p['global']:.4f}",
             f"{p['trust_15']:.4f}", f"{p['continuity_15']:.4f}",
+            f"{p['orphans']:.2%}", f"{p['stranded']:.2%}",
         ])
     return "\n".join("| " + " | ".join(cells) + " |" for cells in rows)
 
@@ -76,7 +78,8 @@ def write_curves_report(config: Config) -> Path:
         f"{config.curves.extend_min_gain} local score). Seed {config.curves.seed}, "
         f"{config.run.n_threads} threads. Every point is a separate full run (kNN included). "
         f"Local scores are estimated on {config.curves.anchor_rows} fixed anchor points, with "
-        "exact ranks over all N. 'cores used' = CPU s / wall s.\n"
+        "exact ranks over all N. 'cores used' = CPU s / wall s. "
+        f"{structure.DEFINITION}\n"
     )
     sections = ["# Quality vs time (epoch-budget curves)\n", method]
     for spec in config.run.datasets:

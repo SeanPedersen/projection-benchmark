@@ -16,11 +16,12 @@ import numpy as np
 
 from drbench import algorithms, datasets
 from drbench.config import Config
+from drbench.metrics import structure
 from drbench.report.plots import plot_quality_map
 from drbench.runner.evaluate import current_scores
 from drbench.runner.records import latest_by_key, read_jsonl, runs_path
 
-FIELDS = ("local", "global", "triplet_acc", "fit_s", "knn_s", "peak_rss_mb")
+FIELDS = ("local", "global", "triplet_acc", "orphans", "stranded", "fit_s", "knn_s", "peak_rss_mb")
 COMBINED_FROM = ("local", "global")
 MB_PER_GB = 1024
 
@@ -89,12 +90,13 @@ def quality_table(points: list[Point]) -> str:
     """One N: ranked by combined score; time and memory as side columns."""
     combined = combined_scores(points)
     header = ["algorithm", "combined", "local (trust.)", "global (pair ρ)", "triplet",
-              "fit s", "peak RAM GB"]
+              "orphans", "stranded", "fit s", "peak RAM GB"]
     rows = [header, ["---"] * len(header)]
     for p in sorted(points, key=lambda p: -combined[p.algorithm]):
         rows.append([
             p.algorithm, f"{combined[p.algorithm]:.2f}", with_sd(p, "local", "{:.4f}"),
             with_sd(p, "global", "{:.3f}"), with_sd(p, "triplet_acc", "{:.3f}"),
+            with_sd(p, "orphans", "{:.2%}"), with_sd(p, "stranded", "{:.2%}"),
             f"{p.mean['fit_s']:.1f}", f"{p.mean['peak_rss_mb'] / MB_PER_GB:.1f}",
         ])
     return "\n".join("| " + " | ".join(cells) + " |" for cells in rows)
@@ -119,7 +121,8 @@ def write_scaling_report(config: Config) -> Path:
          "**combined** = mean of local and global after min-max scaling each across the methods "
          "at that N (relative: compare within one N only). "
          f"Local scores use {metrics.anchor_rows:,} anchor points above N = "
-         f"{metrics.anchors_above_n:,}, every point otherwise.\n"),
+         f"{metrics.anchors_above_n:,}, every point otherwise. Orphans and stranded always use every point.\n"),
+        f"{structure.DEFINITION}\n",
         f"![Projection quality]({chart.relative_to(results_dir)})\n",
     ]
     for n in sorted({p.n for p in points}):

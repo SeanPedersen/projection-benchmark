@@ -139,26 +139,17 @@ def drop_self(indices: np.ndarray, rows: np.ndarray) -> np.ndarray:
     return indices[~is_self].reshape(n_rows, width - 1)
 
 
-def exact_knn(
-    space: np.ndarray, k: int, chunk_rows: int, rows: np.ndarray | None = None
-) -> np.ndarray:
-    """Exact k nearest neighbours of `rows` (default: all) among all points, self excluded,
-    sorted by distance. Brute force in chunks."""
-    rows = all_rows(space) if rows is None else rows
-    sq_norms = np.einsum("ij,ij->i", space, space)
-    knn = np.empty((len(rows), k + 1), dtype=np.int64)
-    for start in range(0, len(rows), chunk_rows):
-        stop = min(start + chunk_rows, len(rows))
-        distances = squared_distances(space[rows[start:stop]], space, sq_norms)
-        candidates = np.argpartition(distances, k, axis=1)[:, : k + 1]
-        order = np.argsort(np.take_along_axis(distances, candidates, axis=1), axis=1)
-        knn[start:stop] = np.take_along_axis(candidates, order, axis=1)
-    return drop_self(knn, rows)
+def _knn(space: np.ndarray, k: int, algorithm: str) -> np.ndarray:
+    index = NearestNeighbors(n_neighbors=k + 1, algorithm=algorithm).fit(space)
+    return drop_self(index.kneighbors(space, return_distance=False), all_rows(space))
 
 
-def lowdim_knn(Y: np.ndarray, k: int, rows: np.ndarray | None = None) -> np.ndarray:
-    """Exact kNN of `rows` (default: all) in a low-dimensional embedding via a KD-tree
-    (self excluded, sorted)."""
-    rows = all_rows(Y) if rows is None else rows
-    index = NearestNeighbors(n_neighbors=k + 1, algorithm="kd_tree").fit(Y)
-    return drop_self(index.kneighbors(Y[rows], return_distance=False), rows)
+def exact_knn(space: np.ndarray, k: int) -> np.ndarray:
+    """Exact k nearest neighbours of every point (self excluded, sorted), by multithreaded brute
+    force."""
+    return _knn(space, k, "brute")
+
+
+def lowdim_knn(Y: np.ndarray, k: int) -> np.ndarray:
+    """`exact_knn` for a low-dimensional embedding, via a KD-tree."""
+    return _knn(Y, k, "kd_tree")

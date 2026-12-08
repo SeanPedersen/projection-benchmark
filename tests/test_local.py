@@ -38,7 +38,7 @@ def test_ranks_match_brute_force(spaces):
 
 def test_exact_knn_matches_kd_tree(spaces):
     X, _ = spaces
-    np.testing.assert_array_equal(exact_knn(X, K_MAX, CHUNK_ROWS), lowdim_knn(X, K_MAX))
+    np.testing.assert_array_equal(exact_knn(X, K_MAX), lowdim_knn(X, K_MAX))
 
 
 @pytest.mark.parametrize("k", [5, 15, 30])
@@ -52,14 +52,14 @@ def test_trustworthiness_matches_sklearn(spaces, k):
 @pytest.mark.parametrize("k", [5, 15])
 def test_continuity_is_trustworthiness_with_spaces_swapped(spaces, k):
     X, Y = spaces
-    ranks = neighbor_ranks(Y, exact_knn(X, K_MAX, CHUNK_ROWS), CHUNK_ROWS)
+    ranks = neighbor_ranks(Y, exact_knn(X, K_MAX), CHUNK_ROWS)
     expected = sklearn_trustworthiness(Y, X, n_neighbors=k)
     assert local.continuity(ranks, k) == pytest.approx(expected, abs=1e-12)
 
 
 def test_identity_embedding_is_perfect(spaces):
     X, _ = spaces
-    ranks = neighbor_ranks(X, exact_knn(X, K_MAX, CHUNK_ROWS), CHUNK_ROWS)
+    ranks = neighbor_ranks(X, exact_knn(X, K_MAX), CHUNK_ROWS)
     assert local.trustworthiness(ranks, 15) == pytest.approx(1.0)
     assert local.knn_recall(ranks, 15) == pytest.approx(1.0)
 
@@ -69,9 +69,9 @@ def test_anchor_sample_matches_full_ranks(spaces):
     rows = np.sort(np.random.default_rng(3).choice(N_POINTS, 100, replace=False))
     full_hd = neighbor_ranks(X, lowdim_knn(Y, K_MAX), CHUNK_ROWS)
     np.testing.assert_array_equal(
-        neighbor_ranks(X, lowdim_knn(Y, K_MAX, rows), CHUNK_ROWS, rows), full_hd[rows]
+        neighbor_ranks(X, lowdim_knn(Y, K_MAX)[rows], CHUNK_ROWS, rows), full_hd[rows]
     )
-    hd_knn = exact_knn(X, K_MAX, CHUNK_ROWS)
+    hd_knn = exact_knn(X, K_MAX)
     full_ld = neighbor_ranks(Y, hd_knn, CHUNK_ROWS)
     np.testing.assert_array_equal(neighbor_ranks(Y, hd_knn[rows], CHUNK_ROWS, rows), full_ld[rows])
 
@@ -81,12 +81,6 @@ def test_anchor_estimate_is_close_to_full_score(spaces):
     rows = np.sort(np.random.default_rng(4).choice(N_POINTS, 250, replace=False))
     full = local.trustworthiness(neighbor_ranks(X, lowdim_knn(Y, K_MAX), CHUNK_ROWS), 15)
     sampled = local.trustworthiness(
-        neighbor_ranks(X, lowdim_knn(Y, K_MAX, rows), CHUNK_ROWS, rows), 15, N_POINTS
+        neighbor_ranks(X, lowdim_knn(Y, K_MAX)[rows], CHUNK_ROWS, rows), 15, N_POINTS
     )
     assert sampled == pytest.approx(full, abs=0.01)
-
-
-def test_exact_knn_of_anchor_rows_matches_full(spaces):
-    X, _ = spaces
-    rows = np.array([3, 17, 250, 499])
-    np.testing.assert_array_equal(exact_knn(X, K_MAX, CHUNK_ROWS, rows), exact_knn(X, K_MAX, CHUNK_ROWS)[rows])

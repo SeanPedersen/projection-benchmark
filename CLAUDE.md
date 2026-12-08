@@ -4,7 +4,7 @@ Benchmark of dimensionality-reduction implementations: quality (local/global) vs
 It is all Python (3.12, uv). Rust and C++ libraries come in through their Python bindings.
 
 ## Commands
-- Run tests and every sweep on hartmut, not locally: `uv sync` and `uv run pytest` (73 tests; metric tests compare against sklearn to 1e-12)
+- Run tests and every sweep on hartmut, not locally: `uv sync` and `uv run pytest` (74 tests; metric tests compare against sklearn to 1e-12)
 - `uv run ruff check src tests`
 - `uv run drbench {prep,run,evaluate,report,all,curves,knn} [--subsample N --seeds 0,1 --algos a,b --results-dir DIR --timeout S --threads T]`
 - Config: `benchmark.toml`. CLI flags override `[run]`. `[curves]` configures the budget sweep, which writes to `results/curves/`. `[knn]` configures `drbench knn` (`--backends`, `--ks`, `--repeats` override), which writes `results/knn/knn.jsonl` and `KNN.md`.
@@ -31,10 +31,11 @@ It is all Python (3.12, uv). Rust and C++ libraries come in through their Python
   - `evaluate.py` scores runs.
 - `knn/`: kNN search alone. `backends.py` is the registry `(X, k, n_threads) -> indices`; `bench.py` times each backend after an untimed warm-up and scores recall against the exact graph (cached in `data/<spec>/knn_exact.npy`). Resumable.
 - `metrics/`:
+  - `structure.py` has `orphans` and `stranded` (visibly misplaced points, lower is better, over all N). They stay out of `local` and `combined`, since lance optimises against them directly.
   - `neighbors.py` holds the exact rank kernels (BLAS chunks for high-d, a fused numba kernel for low-d).
   - `local.py` has trustworthiness, continuity and recall.
   - `global_geometry.py` has the global scores: `global` = random-pair Spearman ρ (1M pairs) and `triplet_acc` (1M triplets). Both have measured sampling sd ≤ 0.001, below the seed spread. k-means scores were dropped as unstable (issue #2); k-means labels only colour the thumbnails.
-  - `__init__.py` builds the cached per-dataset `reference.npz` (missing or resized parts are recomputed on load) and runs `evaluate()`. `METRICS_VERSION` is stored with each score; `evaluate` rescores records from older versions and reports only use current ones. Above `[metrics] anchors_above_n` points, local scores are estimated on `anchor_rows` fixed anchor points (ranks stay exact over all N) and the reference kNN is computed for the anchors only (`knn_rows` in `reference.npz`); a cached full-N kNN serves any anchor set. Curves always use anchors.
+  - `__init__.py` builds the cached per-dataset `reference.npz` (missing or resized parts are recomputed on load) and runs `evaluate()`. `METRICS_VERSION` is stored with each score; `evaluate` rescores records from older versions and reports only use current ones. Above `[metrics] anchors_above_n` points, local scores are estimated on `anchor_rows` fixed anchor points (ranks stay exact over all N). Curves always use anchors. The reference kNN always covers every point (`structure.py` needs it): brute force, once per dataset, about 10 min at 512k on hartmut.
 - `report/`: `tables.py` aggregates; `plots.py` draws the Pareto charts, curves, thumbnails and the scaling quality map (a far-below local outlier, i.e. PCA, is pinned under a dashed cut line with its value in the label; labels avoid overlaps and other markers, moving out with a leader line when needed; dataviz palette); `__init__.py` writes `REPORT.md`; `curves.py` writes `CURVES.md`; `knn.py` writes `KNN.md`; `scaling.py` writes `SCALING.md` for one dataset at several `@N` sizes (`drbench scaling --datasets a@N1,a@N2 --algos ...`): a local-vs-global map per N and a table per N ranked by `combined` (mean of min-max scaled local and global across the methods at that N; triplet is left out on purpose).
 - README: keep it concise and about projection quality (local + global together); cost is a side column. Detailed tables live in `results/**.md`.
 

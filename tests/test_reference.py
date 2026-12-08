@@ -43,20 +43,14 @@ def test_anchor_rule_applies_only_above_threshold():
     assert anchor_rows(40, replace(ANCHORED, anchors_above_n=0)) is None
 
 
-def test_anchored_reference_holds_anchor_knn_only(tmp_path):
+def test_anchor_only_knn_cache_is_rebuilt_for_all_points(tmp_path):
     X = np.random.default_rng(1).standard_normal((200, 8))
-    full = reference_for(X, tmp_path / "full.npz", CONFIG)
-    anchored = reference_for(X, tmp_path / "anchored.npz", ANCHORED)
+    path = tmp_path / "reference.npz"
+    full = reference_for(X, path, ANCHORED)
+    assert len(full.knn) == len(X)
+
     rows = anchor_rows(len(X), ANCHORED)
-    np.testing.assert_array_equal(anchored.knn_rows, rows)
-    np.testing.assert_array_equal(anchored.knn, full.knn[rows])
-
-    # Same scores whether the anchor neighbours come from a full or an anchor-only kNN.
-    Y = X[:, :2]
-    assert evaluate(X, Y, anchored, ANCHORED) == evaluate(X, Y, full, ANCHORED)
-
-    # A full kNN in the cache serves anchors; an anchor-only one is rebuilt for full-N scoring.
-    _, extended = load_reference(tmp_path / "full.npz", X, ANCHORED)
-    assert not extended
-    reloaded, extended = load_reference(tmp_path / "anchored.npz", X, CONFIG)
-    assert extended and reloaded.knn_rows is None and len(reloaded.knn) == len(X)
+    np.savez(path, **dict(np.load(path)) | {"knn": full.knn[rows], "knn_rows": rows})
+    reloaded, extended = load_reference(path, X, ANCHORED)
+    assert extended
+    np.testing.assert_array_equal(reloaded.knn, full.knn)
