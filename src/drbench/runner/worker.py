@@ -7,6 +7,8 @@ full data. The embedding is written to `.npy`; timing and memory go to a sidecar
 CPU time (user + system, summed over all threads) is measured alongside wall time, because
 implementations differ in how well they use the available cores.
 Peak RSS still includes everything resident at the start: interpreter, data, loaded libraries.
+Adapters that run an external binary (`memory.run_child`) are charged its CPU time and, on top of
+the baseline, its peak RSS without the input (counted once, as for in-process libraries).
 `-rinnd-fast` variants share kNN graphs across runs (`algorithms/knn_graph.py`); a run that loads
 one is charged the stored build time and extra memory, recorded as `shared_knn_s`. `knn_s` is the
 graph build time of every run that used a shared graph, whether it built or loaded it.
@@ -38,8 +40,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def cpu_seconds() -> float:
-    usage = resource.getrusage(resource.RUSAGE_SELF)
-    return usage.ru_utime + usage.ru_stime
+    return sum(usage.ru_utime + usage.ru_stime
+               for usage in map(resource.getrusage, (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)))
 
 
 def main() -> None:
@@ -65,7 +67,8 @@ def main() -> None:
     peak_kb = memory.peak_rss_kb()
     shared = knn_graph.charged_cost()
     fit_s += shared.build_s
-    peak_kb = max(peak_kb, baseline_kb + shared.extra_rss_kb)
+    peak_kb = max(peak_kb, baseline_kb + shared.extra_rss_kb,
+                  baseline_kb + memory.child_added_rss_kb(X.nbytes))
 
     args.embedding_path.parent.mkdir(parents=True, exist_ok=True)
     np.save(args.embedding_path, Y)

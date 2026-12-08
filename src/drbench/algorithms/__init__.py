@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from drbench.algorithms import ncvis, ncvis_plus, pca, tsne, umap
+from drbench.algorithms import lance, ncvis, ncvis_plus, pca, tsne, umap
 from drbench.algorithms.params import TSNE_ITERATIONS, scaled_epochs
 
 FitTransform = Callable[[np.ndarray, int, int, float], np.ndarray]
@@ -115,6 +115,7 @@ REGISTRY: dict[str, Algorithm] = {
                   ncvis_plus.ncvis_plus_rinnd_default, ncvis_plus.NCVIS_PLUS_EPOCHS),
         Algorithm("ncvis-plus-n20-rinnd-default", "ncvis", "ncvis-plus", "c++", "pca",
                   ncvis_plus.ncvis_plus_n20_rinnd_default, ncvis_plus.NCVIS_PLUS_EPOCHS),
+        Algorithm("lance", "t-sne", "lance-projector", "c++", "spectral", lance.lance, None),
     )
 }
 

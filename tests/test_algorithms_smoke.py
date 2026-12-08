@@ -1,9 +1,12 @@
 """Every registered algorithm returns a finite (N, 2) embedding on small data."""
 
+import os
+
 import numpy as np
 import pytest
 
 from drbench import algorithms
+from drbench.algorithms.lance import LANCE_BIN_ENV
 
 N_POINTS, N_FEATURES, N_THREADS = 1000, 32, 2
 BUDGET = 0.25
@@ -18,6 +21,8 @@ def X():
 
 @pytest.mark.parametrize("name", sorted(algorithms.REGISTRY))
 def test_embedding_shape_and_finite(X, name):
+    if name == "lance" and LANCE_BIN_ENV not in os.environ:
+        pytest.skip(f"{LANCE_BIN_ENV} not set (closed-source binary)")
     Y = np.asarray(algorithms.get(name).fit_transform(X, 0, N_THREADS, BUDGET))
     assert Y.shape == (N_POINTS, 2)
     assert np.isfinite(Y).all()

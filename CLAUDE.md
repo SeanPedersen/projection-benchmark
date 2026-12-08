@@ -4,7 +4,7 @@ Benchmark of dimensionality-reduction implementations: quality (local/global) vs
 It is all Python (3.12, uv). Rust and C++ libraries come in through their Python bindings.
 
 ## Commands
-- Run tests and every sweep on hartmut, not locally: `uv sync` and `uv run pytest` (67 tests; metric tests compare against sklearn to 1e-12)
+- Run tests and every sweep on hartmut, not locally: `uv sync` and `uv run pytest` (73 tests; metric tests compare against sklearn to 1e-12)
 - `uv run ruff check src tests`
 - `uv run drbench {prep,run,evaluate,report,all,curves,knn} [--subsample N --seeds 0,1 --algos a,b --results-dir DIR --timeout S --threads T]`
 - Config: `benchmark.toml`. CLI flags override `[run]`. `[curves]` configures the budget sweep, which writes to `results/curves/`. `[knn]` configures `drbench knn` (`--backends`, `--ks`, `--repeats` override), which writes `results/knn/knn.jsonl` and `KNN.md`.
@@ -21,6 +21,7 @@ It is all Python (3.12, uv). Rust and C++ libraries come in through their Python
   - `-rinnd-default` variants of the same eight use RINND's own parameters (`knn_graph.DEFAULT`); at k=15 that equals the fast schedule, so both share one cached graph file. Adapters take `graph: str | None` (None = the library's own kNN). The scaling run (`drbench scaling`) uses the default variants.
   - Graph layouts differ: manifolds-rs and openTSNE take it as is (euclidean, no self); umap-learn needs the point itself as first neighbour (`with_self`); NCVis gets squared distances; NCVis+ takes indices only.
   - `ncvis-plus` (`ncvis_plus.py`): the user's NCVis fork (github.com/SeanPedersen/ncvis-plus, git dependency pinned by rev in `pyproject.toml`; bump the rev after pushing there). It runs with its own defaults, including `min_dist` 0.001 rather than the shared 0.1, on purpose. Variants: `ncvis-plus` (its own RINND build, not cached), `-rinnd-default` (shared graph), `-n20-rinnd-default` (20 negatives per edge instead of 10).
+  - `lance` (`lance.py`): the user's closed-source lance-projector (C++ CLI, no Python bindings). Keep its code and repo private: publish results only, never link or vendor it. The binary comes from `DRBENCH_LANCE_BIN` (on hartmut: `~/experiments/lance-projector-<date>/build/apps/projector`, built from an rsynced checkout with `cmake -S . -B build && cmake --build build -j 32`); without it the smoke test skips. Runs `fit --layout fitsne` (vanilla at every N; no `--stream`, which adds the input size to the vanilla fit's peak RSS; lance's scaled fit is opt-in via `--scaled`, built from a lance rev where it no longer switches on above 150k rows) with its own defaults and own kNN; no budget. The worker charges child CPU time and `baseline + child peak RSS - input size`, so the input is counted once (`memory.run_child` polls the child's VmHWM).
   - `mrs-dreams-{fft,bh}-rinnd-default`: manifolds-rs DREAMS (t-SNE pulled towards the PCA layout, `lambda_` 0.15) via the t-SNE adapter (`dreams=True`), same schedule and k=90 graph as `mrs-tsne-*`.
 - `runner/`:
   - `orchestrator.py` spawns one `worker.py` process per run and handles timeouts and resume. A run whose recorded `epochs` no longer match the schedule is rerun; its old score is then ignored (`evaluate.current_scores`).
