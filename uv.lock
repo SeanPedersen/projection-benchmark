@@ -152,7 +152,7 @@ requires-dist = [
     { name = "manifolds-rs", specifier = ">=0.6.1" },
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "ncvis", directory = "vendor/ncvis" },
-    { name = "ncvis-plus", git = "https://github.com/SeanPedersen/ncvis-plus?rev=4138127" },
+    { name = "ncvis-plus", git = "https://github.com/SeanPedersen/ncvis-plus?rev=9780281" },
     { name = "niquests", specifier = ">=3.9" },
     { name = "numba", specifier = ">=0.60" },
     { name = "numpy", specifier = ">=2.0" },
@@ -372,7 +372,7 @@ source = { directory = "vendor/ncvis" }
 [[package]]
 name = "ncvis-plus"
 version = "0.1.0"
-source = { git = "https://github.com/SeanPedersen/ncvis-plus?rev=4138127#4138127e3ab6fa387f30c0394a39f085e13c7eba" }
+source = { git = "https://github.com/SeanPedersen/ncvis-plus?rev=9780281#97802813ece292eff7decca411daae4d152f1bc8" }
 dependencies = [
     { name = "numpy" },
     { name = "rinnd" },
