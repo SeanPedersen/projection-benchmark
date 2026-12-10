@@ -1,6 +1,24 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.12.*"
+
+[[package]]
+name = "anchormap"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "faiss-cpu" },
+    { name = "numpy" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/69/ff/495b98eb2a570786c340bd1441e7167b0fe4375eb7d3254960713f68918d/anchormap-0.1.0.tar.gz", hash = "sha256:8bef387f0650f38ebecd6915edaed9dbf455d033812209581932840f6e3d872c", size = 122087, upload-time = "2026-12-09T20:31:03.526Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/45/c8/7887065e5e8c664b0eadd582f0a3bb3759d7feffaddba393e786c5605d00/anchormap-0.1.0-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:aeb7dbc09a5287ff09ac4b27c429c3df5903626ba7e7c0a5c0ccff0ffd31309f", size = 308833, upload-time = "2026-12-09T20:30:40.221Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/3a/59ab9d8ba997b6792a9279eb566cb72a99910e42088443980d662a02dc01/anchormap-0.1.0-cp312-cp312-macosx_14_0_x86_64.whl", hash = "sha256:ce28364c67c4b67c552572a694e46e0676354335e737fb4c77951ef1c554b09f", size = 489047, upload-time = "2026-12-09T20:30:41.421Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/74/650ae7fdc5bdaf615df97a1dd971c75ac0d73dddccf7a6592e05873694bb/anchormap-0.1.0-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:2d75fe63185ff1935b4909b4b5b55e2971fa85a7a168f13afb37a24378dcd8f4", size = 1447383, upload-time = "2026-12-09T20:30:43.105Z" },
+    { url = "https://files.pythonhosted.org/packages/57/fe/9ec1f69c0b8243743054e8d1c25af021607756b3314ee20940fc5bdb445a/anchormap-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:49f3d1797b41b4935d045ac9348dcde9a48a26a04012d6aafb3df182a479bb2b", size = 2796947, upload-time = "2026-12-09T20:30:45.055Z" },
+    { url = "https://files.pythonhosted.org/packages/de/01/dacb490b48d32c1316aa73ad112e0a01c333a93fc602edbcff07070e75ed/anchormap-0.1.0-cp312-cp312-win_amd64.whl", hash = "sha256:ecc2f947299d213fd1566b77cb11cd7eb7224c58d701a5a7da031ef78ea17102", size = 1019674, upload-time = "2026-12-09T20:30:46.935Z" },
+]
 
 [[package]]
 name = "beartype"
@@ -106,6 +124,7 @@ name = "drbench"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "anchormap" },
     { name = "manifolds-rs" },
     { name = "matplotlib" },
     { name = "ncvis" },
@@ -129,6 +148,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "anchormap", specifier = ">=0.1" },
     { name = "manifolds-rs", specifier = ">=0.6.1" },
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "ncvis", directory = "vendor/ncvis" },
@@ -148,6 +168,25 @@ requires-dist = [
 dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
+]
+
+[[package]]
+name = "faiss-cpu"
+version = "1.16.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "packaging" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c8/0a/0b27a7fb2352d0b31568f640f2dabd7d81b01e1427a66348ce213710f698/faiss_cpu-1.16.1-cp310-abi3-macosx_15_0_arm64.whl", hash = "sha256:e4c26bdd7ae15316f6e2a4c5e3d0cb3e2c21d80a037d5a5f92522e052b64b11a", size = 5700688, upload-time = "2026-12-04T23:13:36.18Z" },
+    { url = "https://files.pythonhosted.org/packages/42/c9/8d11a88292b3997d4f9ed8719dcf6ad2e38775935feec9640d62ef5c9518/faiss_cpu-1.16.1-cp310-abi3-macosx_15_0_x86_64.whl", hash = "sha256:049e98fb5f4c97c2fbce587dbe6d895d572b26e3da4bfaa52a3f525b0c7343b6", size = 8543829, upload-time = "2026-12-04T23:13:37.606Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/44/bbfa0224a6c48ed5ed212c1c4e9e625bb854fa2c3394c7b2b6dda7570764/faiss_cpu-1.16.1-cp310-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:c655569de413112ca9207a943e8d6941fddae56352ed590586755e17a6bbde36", size = 11359249, upload-time = "2026-12-04T23:13:39.273Z" },
+    { url = "https://files.pythonhosted.org/packages/09/50/8575f870e9cda29e17a5a85bc7452d7541dff874c56e13c25eb07150e9cd/faiss_cpu-1.16.1-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:244e8e0a49a947387df07315d94be3d476f643daa00edcde723815ec8abec8a3", size = 20154857, upload-time = "2026-12-04T23:13:41.388Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/40/dc6c6c969c43d4e2f5ecdc32922bf19a5873a8a5ea82abd8bf6994077025/faiss_cpu-1.16.1-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:567a814d15731f124af63a8c0df258016cac0a7536b7129b855d7798267a8589", size = 12980077, upload-time = "2026-12-04T23:13:43.629Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/7e/f6140736973774759405a7a17b82a5d9304dd1717ac0fe4da6bf6e10d277/faiss_cpu-1.16.1-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:00238c9adeda231f46e7614aed94bfe5e5a95ac3bfea83ecb7dadc53b66ad94e", size = 20933324, upload-time = "2026-12-04T23:13:46.006Z" },
+    { url = "https://files.pythonhosted.org/packages/66/0b/88143f6dc1754b572cadf850444240011040e823a15e57e023c7b0ab4728/faiss_cpu-1.16.1-cp312-cp312-win_amd64.whl", hash = "sha256:80a9956fd5831193a68f055b05dca70dd9ef0340827d68dc2e19f73530c64722", size = 17064831, upload-time = "2026-12-04T23:13:55.863Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/21/94b9c59f42724b12476830647ea4b5a34fa1a3502d36cad74a1698dd338c/faiss_cpu-1.16.1-cp312-cp312-win_arm64.whl", hash = "sha256:4ca0d4e1f5fe700c0f98d29ba7bb760cb8e20c7e45485ab9094407e3fd7d3530", size = 9957778, upload-time = "2026-12-04T23:13:57.945Z" },
 ]
 
 [[package]]

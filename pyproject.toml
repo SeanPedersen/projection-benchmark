@@ -18,6 +18,7 @@ dependencies = [
     "ncvis>=1.5.13",
     "ncvis-plus>=0.1.0",
     "rinnd>=0.3.1",
+    "anchormap>=0.1.0",
 ]
 
 [project.scripts]

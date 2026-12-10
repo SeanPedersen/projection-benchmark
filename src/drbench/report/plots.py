@@ -23,7 +23,7 @@ FRONTIER = "#9a9893"
 CATEGORICAL = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948")
 FAMILY_ORDER = ("t-sne", "umap", "ncvis", "pacmap", "pca")
 LIBRARY_MARKERS = {"openTSNE": "o", "manifolds-rs": "s", "umap-learn": "^", "ncvis": "D",
-                   "ncvis-plus": "v", "lance-projector": "X",
+                   "ncvis-plus": "v", "lance-projector": "X", "anchormap": "*",
                    "scikit-learn": "P"}
 MARKER_SIZE = 64
 LABEL_ABOVE = (6, 5)
