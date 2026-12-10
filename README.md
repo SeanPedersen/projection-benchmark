@@ -23,33 +23,34 @@ graph (default parameters); AnchorMap and lance build their own. Tables per N:
 
 | method | combined 10k / 100k / 512k | local | global | orphans | stranded | fit time | peak RAM |
 |---|---|---|---|---|---|---|---|
-| [ncvis-plus](https://github.com/SeanPedersen/ncvis-plus) | **0.93** / **1.00** / **1.00** | **0.9735** | **0.338** | 42.4% | 52.6% | 25.3 s | 2.0 GB |
+| [ncvis-plus](https://github.com/SeanPedersen/ncvis-plus) | **0.93** / **1.00** / **1.00** | **0.9772** | **0.338** | **16.9%** | **14.6%** | 26.6 s | 2.0 GB |
 | [anchormap](https://github.com/jacobgil/anchormap) | 0.88 / 0.93 / 0.86 | 0.9408 | 0.290 | 29.5% | 47.7% | 146 s | 9.0 GB |
-| mrs-tsne-fft | 0.67 / 0.76 / 0.72 | 0.9683 | 0.188 | 28.9% | 45.7% | 73 s | 5.6 GB |
-| opentsne-fft | 0.67 / 0.73 / 0.68 | 0.9705 | 0.168 | **21.6%** | **36.4%** | 242 s | 4.2 GB |
-| mrs-dreams-fft | 0.74 / 0.66 / 0.65 | 0.9394 | 0.176 | 46.9% | 68.5% | 75 s | 5.4 GB |
-| lance | 0.73 / 0.89 / 0.58 | 0.9354 | 0.141 | 38.2% | 47.2% | 40 s | 1.7 GB |
-| umap-learn | 0.44 / 0.45 / 0.46 | 0.8887 | 0.114 | 75.5% | 87.8% | 43 s | 2.3 GB |
+| mrs-tsne-fft | 0.67 / 0.76 / 0.71 | 0.9683 | 0.188 | 28.9% | 45.7% | 73 s | 5.6 GB |
+| opentsne-fft | 0.67 / 0.73 / 0.68 | 0.9705 | 0.168 | 21.6% | 36.4% | 242 s | 4.2 GB |
+| mrs-dreams-fft | 0.74 / 0.66 / 0.64 | 0.9394 | 0.176 | 46.9% | 68.5% | 75 s | 5.4 GB |
+| lance | 0.73 / 0.89 / 0.57 | 0.9354 | 0.141 | 38.2% | 47.2% | 40 s | 1.7 GB |
+| umap-learn | 0.44 / 0.44 / 0.45 | 0.8887 | 0.114 | 75.5% | 87.8% | 43 s | 2.3 GB |
 | ncvis | 0.52 / 0.48 / 0.43 | 0.9275 | 0.067 | 70.3% | 82.2% | 23 s | 1.8 GB |
-| mrs-umap | 0.36 / 0.38 / 0.37 | 0.8548 | 0.093 | 76.9% | 89.0% | 18 s | 1.8 GB |
+| mrs-umap | 0.36 / 0.38 / 0.36 | 0.8548 | 0.093 | 76.9% | 89.0% | 18 s | 1.8 GB |
 | pca | 0.34 / 0.33 / 0.31 | 0.6443 | 0.234 | 96.0% | 98.6% | 1.4 s | 1.7 GB |
-| mrs-pacmap | 0.30 / 0.30 / 0.35 | 0.8435 | 0.092 | 85.7% | 93.9% | 120 s | 8.6 GB |
+| mrs-pacmap | 0.30 / 0.30 / 0.34 | 0.8435 | 0.092 | 85.7% | 93.9% | 120 s | 8.6 GB |
 
 All columns after *combined* are at N = 512k. **combined** is the mean of local and global, each
 min-max scaled across these methods at that N, so it ranks methods within one N only.
 Seed sd ≤ 0.004 local and ≤ 0.027 global, except lance at 512k (global 0.141 ± 0.061).
 
-- NCVis+ (with its global term after AnchorMap, ncvis-plus 00f45f7) ranks first on combined at
-  every N: the best local score at every N and the best global score at 100k and 512k (ρ 0.33–0.34
-  against 0.19–0.21 for t-SNE), at a third of manifolds-rs t-SNE's time and memory. It still
-  leaves more orphans and stranded points than t-SNE, AnchorMap and lance.
+- NCVis+ (global term after AnchorMap and an orphan repair after the layout, ncvis-plus 4138127)
+  ranks first on combined at every N: the best local score at every N and the best global score
+  at 100k and 512k (ρ 0.33–0.34 against 0.19–0.21 for t-SNE), at a third of manifolds-rs t-SNE's
+  time and memory. At 512k it also leaves the fewest orphans and stranded points (16.9% / 14.6%);
+  at 10k and 100k lance and openTSNE leave fewer orphans.
 - AnchorMap keeps the most global structure at 10k (ρ 0.37) and is second at 100k and 512k. Its
   local score is 0.03 below t-SNE and NCVis+ at 100k and 512k, and 0.05–0.07 below at 10k. It is
   slow at small N (26 s at 10k, where all but openTSNE take under 6 s) and needs the most memory
   at 512k.
-- openTSNE leaves the fewest misplaced points at 512k. manifolds-rs t-SNE is 0.002 lower locally,
+- openTSNE leaves the fewest misplaced points at 512k after NCVis+. manifolds-rs t-SNE is 0.002 lower locally,
   keeps more global structure and takes 30% of openTSNE's time, but leaves a third more orphans.
-- lance leaves the fewest misplaced points at 10k and 100k (it optimises against them), but its
+- lance leaves the fewest orphans at 10k and 100k (it optimises against them), but its
   global score at 512k varies widely across seeds.
 - DREAMS (t-SNE pulled towards PCA) ranks above plain t-SNE only at 10k, trading local for global structure.
 - The UMAPs, PaCMAP and stock NCVis are below t-SNE on both axes at every N.
