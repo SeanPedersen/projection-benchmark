@@ -1,5 +1,6 @@
 """NCVis+ adapter (https://github.com/SeanPedersen/ncvis-plus): NCVis with PCA init, a prefetching
-layout kernel and retuned defaults. Defaults: 50 epochs, mean 10 negatives per edge (`-n20`: 20).
+layout kernel, retuned defaults and a global term after AnchorMap's. Defaults: 100 epochs, mean 5
+negatives per edge (`-n20`: 20).
 
 NCVis+ runs with its own defaults, including `min_dist` 0.001 instead of the shared 0.1. Its
 tuning chose that value, so aligning it would benchmark a configuration nobody would run.
@@ -16,8 +17,8 @@ import numpy as np
 from drbench.algorithms import knn_graph
 from drbench.algorithms.params import N_NEIGHBORS, scaled_epochs
 
-NCVIS_PLUS_EPOCHS = 50
-DEFAULT_NEGATIVES = 10
+NCVIS_PLUS_EPOCHS = 100
+DEFAULT_NEGATIVES = 5
 QUALITY_NEGATIVES = 20
 
 

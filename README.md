@@ -14,7 +14,7 @@ end on raw vectors with the same thread budget, and each run is scored on:
 
 ## Results: projection quality vs N
 
-Twelve methods on `jinaclip-512-1m` subsampled to N = 10k, 100k and 512k; 3 seeds, 36 threads
+Eleven methods on `jinaclip-512-1m` subsampled to N = 10k, 100k and 512k; 3 seeds, 36 threads
 (i9-7980XE). Methods that accept a precomputed kNN graph get a shared [RINND](https://pypi.org/project/rinnd/)
 graph (default parameters); AnchorMap and lance build their own. Tables per N:
 [`results/scaling/SCALING.md`](results/scaling/SCALING.md).
@@ -23,29 +23,30 @@ graph (default parameters); AnchorMap and lance build their own. Tables per N:
 
 | method | combined 10k / 100k / 512k | local | global | orphans | stranded | fit time | peak RAM |
 |---|---|---|---|---|---|---|---|
-| [anchormap](https://github.com/jacobgil/anchormap) | **0.88** / **0.95** / **0.95** | 0.9408 | **0.290** | 29.5% | 47.7% | 146 s | 9.0 GB |
-| mrs-tsne-fft | 0.67 / 0.77 / 0.76 | 0.9683 | 0.188 | 28.9% | 45.7% | 73 s | 5.6 GB |
-| [ncvis-plus](https://github.com/SeanPedersen/ncvis-plus) | 0.69 / 0.69 / 0.73 | 0.9708 | 0.173 | 51.6% | 62.7% | 19.5 s | 1.8 GB |
-| ncvis-plus-n20 | 0.69 / 0.69 / 0.74 | **0.9733** | 0.173 | 51.0% | 62.2% | 31 s | 1.8 GB |
-| opentsne-fft | 0.67 / 0.74 / 0.72 | 0.9705 | 0.168 | **21.6%** | **36.4%** | 242 s | 4.2 GB |
-| mrs-dreams-fft | 0.74 / 0.67 / 0.69 | 0.9394 | 0.176 | 46.9% | 68.5% | 75 s | 5.4 GB |
-| lance | 0.73 / 0.90 / 0.61 | 0.9354 | 0.141 | 38.2% | 47.2% | 40 s | 1.7 GB |
-| umap-learn | 0.44 / 0.45 / 0.48 | 0.8887 | 0.114 | 75.5% | 87.8% | 43 s | 2.3 GB |
-| ncvis | 0.52 / 0.49 / 0.43 | 0.9275 | 0.067 | 70.3% | 82.2% | 23 s | 1.8 GB |
-| mrs-umap | 0.36 / 0.39 / 0.38 | 0.8548 | 0.093 | 76.9% | 89.0% | 18 s | 1.8 GB |
-| pca | 0.34 / 0.34 / 0.37 | 0.6443 | 0.234 | 96.0% | 98.6% | 1.4 s | 1.7 GB |
-| mrs-pacmap | 0.30 / 0.30 / 0.36 | 0.8435 | 0.092 | 85.7% | 93.9% | 120 s | 8.6 GB |
+| [ncvis-plus](https://github.com/SeanPedersen/ncvis-plus) | **0.93** / **1.00** / **1.00** | **0.9735** | **0.338** | 42.4% | 52.6% | 25.3 s | 2.0 GB |
+| [anchormap](https://github.com/jacobgil/anchormap) | 0.88 / 0.93 / 0.86 | 0.9408 | 0.290 | 29.5% | 47.7% | 146 s | 9.0 GB |
+| mrs-tsne-fft | 0.67 / 0.76 / 0.72 | 0.9683 | 0.188 | 28.9% | 45.7% | 73 s | 5.6 GB |
+| opentsne-fft | 0.67 / 0.73 / 0.68 | 0.9705 | 0.168 | **21.6%** | **36.4%** | 242 s | 4.2 GB |
+| mrs-dreams-fft | 0.74 / 0.66 / 0.65 | 0.9394 | 0.176 | 46.9% | 68.5% | 75 s | 5.4 GB |
+| lance | 0.73 / 0.89 / 0.58 | 0.9354 | 0.141 | 38.2% | 47.2% | 40 s | 1.7 GB |
+| umap-learn | 0.44 / 0.45 / 0.46 | 0.8887 | 0.114 | 75.5% | 87.8% | 43 s | 2.3 GB |
+| ncvis | 0.52 / 0.48 / 0.43 | 0.9275 | 0.067 | 70.3% | 82.2% | 23 s | 1.8 GB |
+| mrs-umap | 0.36 / 0.38 / 0.37 | 0.8548 | 0.093 | 76.9% | 89.0% | 18 s | 1.8 GB |
+| pca | 0.34 / 0.33 / 0.31 | 0.6443 | 0.234 | 96.0% | 98.6% | 1.4 s | 1.7 GB |
+| mrs-pacmap | 0.30 / 0.30 / 0.35 | 0.8435 | 0.092 | 85.7% | 93.9% | 120 s | 8.6 GB |
 
 All columns after *combined* are at N = 512k. **combined** is the mean of local and global, each
 min-max scaled across these methods at that N, so it ranks methods within one N only.
 Seed sd ≤ 0.004 local and ≤ 0.027 global, except lance at 512k (global 0.141 ± 0.061).
 
-- AnchorMap keeps far more global structure than anything else at every N (ρ 0.29 at 512k against
-  0.19 for the best t-SNE, and above PCA's 0.23). Its local score is 0.03 below t-SNE and NCVis+
-  at 100k and 512k, and 0.05–0.06 below at 10k. It is slow at small N (26 s at 10k, where all
-  but openTSNE take under 6 s) and needs the most memory at 512k.
-- NCVis+ has the best local score at 100k and 512k, at a quarter of manifolds-rs t-SNE's time and a
-  third of its memory, but leaves about half of all points orphaned at 512k.
+- NCVis+ (with its global term after AnchorMap, ncvis-plus 00f45f7) ranks first on combined at
+  every N: the best local score at every N and the best global score at 100k and 512k (ρ 0.33–0.34
+  against 0.19–0.21 for t-SNE), at a third of manifolds-rs t-SNE's time and memory. It still
+  leaves more orphans and stranded points than t-SNE, AnchorMap and lance.
+- AnchorMap keeps the most global structure at 10k (ρ 0.37) and is second at 100k and 512k. Its
+  local score is 0.03 below t-SNE and NCVis+ at 100k and 512k, and 0.05–0.07 below at 10k. It is
+  slow at small N (26 s at 10k, where all but openTSNE take under 6 s) and needs the most memory
+  at 512k.
 - openTSNE leaves the fewest misplaced points at 512k. manifolds-rs t-SNE is 0.002 lower locally,
   keeps more global structure and takes 30% of openTSNE's time, but leaves a third more orphans.
 - lance leaves the fewest misplaced points at 10k and 100k (it optimises against them), but its
@@ -54,7 +55,8 @@ Seed sd ≤ 0.004 local and ≤ 0.027 global, except lance at 512k (global 0.141
 - The UMAPs, PaCMAP and stock NCVis are below t-SNE on both axes at every N.
 
 Caveats:
-- Hartmut carried background load during the AnchorMap runs: a control run of mrs-tsne-fft at 100k
+- Hartmut carried background load during the AnchorMap and current NCVis+ runs (one core busy with a
+  foreign process): a control run of mrs-tsne-fft at 100k
   took 18–19 s against 15.4 s in the original sweep, so AnchorMap's times are up to ~20% high.
 - AnchorMap runs its CPU engine with its own defaults, kNN included. Its 0.1.0 release crashes when faiss
   HNSW returns incomplete neighbour lists; the adapter recomputes those rows exactly (a few hundred
@@ -127,7 +129,7 @@ Every step resumes: finished runs and evaluations are skipped; `--retry-failed` 
 | `umap-learn` (0.6 pipeline), `umap-learn-legacy` (0.5 pipeline) | umap-learn | Python / numba |
 | `mrs-umap`, `mrs-pacmap` | manifolds-rs | Rust |
 | `ncvis`; `ncvis-ef64` (HNSW query ef 64, recall@15 ≈ 0.94 vs 0.85); `ncvis-hq` (M 16, efC 200, ef 64, recall@15 ≈ 0.99) | ncvis (patched) | C++ |
-| `ncvis-plus`, `-rinnd-default`, `-n20-rinnd-default` (20 negatives per edge): [NCVis+](https://github.com/SeanPedersen/ncvis-plus), NCVis with PCA init, retuned defaults, a faster kernel and a local-noise final phase | ncvis-plus | C++ |
+| `ncvis-plus`, `-rinnd-default`, `-n20-rinnd-default` (20 negatives per edge): [NCVis+](https://github.com/SeanPedersen/ncvis-plus), NCVis with PCA init, retuned defaults, a faster kernel, a global term after AnchorMap's and a local-noise final phase | ncvis-plus | C++ |
 | `lance` | lance-projector (closed source) | C++ |
 | kNN-backend variants: `umap-learn-rinnd`, `opentsne-fft-nndescent` / `-exact`, `mrs-tsne-fft-nndescent` / `-hnsw` | as above | |
 | `-rinnd-default` / `-rinnd-fast` variants of `opentsne-fft`, `mrs-tsne-fft`, `mrs-tsne-bh`, `mrs-tsne-qd`, `umap-learn`, `mrs-umap`, `mrs-pacmap`, `ncvis`: shared RINND graph, default or tuned-fast schedule | as above + RINND (Rust) | |
