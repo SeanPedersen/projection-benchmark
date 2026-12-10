@@ -23,9 +23,9 @@ graph (default parameters); AnchorMap and lance build their own. Tables per N:
 
 | method | combined 10k / 100k / 512k | local | global | orphans | stranded | fit time | peak RAM |
 |---|---|---|---|---|---|---|---|
-| [ncvis-plus](https://github.com/SeanPedersen/ncvis-plus) | **0.92** / **1.00** / **1.00** | **0.9801** | **0.336** | **9.5%** | **9.3%** | 31.4 s | 2.0 GB |
+| [ncvis-plus](https://github.com/SeanPedersen/ncvis-plus) | **0.91** / **1.00** / **1.00** | **0.9799** | **0.336** | **9.5%** | **9.3%** | 31.5 s | 2.1 GB |
 | [anchormap](https://github.com/jacobgil/anchormap) | 0.88 / 0.93 / 0.86 | 0.9408 | 0.290 | 29.5% | 47.7% | 146 s | 9.0 GB |
-| mrs-tsne-fft | 0.67 / 0.75 / 0.71 | 0.9683 | 0.188 | 28.9% | 45.7% | 73 s | 5.6 GB |
+| mrs-tsne-fft | 0.67 / 0.76 / 0.71 | 0.9683 | 0.188 | 28.9% | 45.7% | 73 s | 5.6 GB |
 | opentsne-fft | 0.67 / 0.73 / 0.67 | 0.9705 | 0.168 | 21.6% | 36.4% | 242 s | 4.2 GB |
 | mrs-dreams-fft | 0.74 / 0.66 / 0.64 | 0.9394 | 0.176 | 46.9% | 68.5% | 75 s | 5.4 GB |
 | lance | 0.73 / 0.89 / 0.57 | 0.9354 | 0.141 | 38.2% | 47.2% | 40 s | 1.7 GB |
@@ -39,11 +39,12 @@ All columns after *combined* are at N = 512k. **combined** is the mean of local 
 min-max scaled across these methods at that N, so it ranks methods within one N only.
 Seed sd ≤ 0.004 local and ≤ 0.027 global, except lance at 512k (global 0.141 ± 0.061).
 
-- NCVis+ (global term after AnchorMap and an orphan repair after the layout, ncvis-plus 9780281)
+- NCVis+ (global term after AnchorMap and an orphan repair after the layout, ncvis-plus afcafe1)
   ranks first on combined at every N: the best local score at every N and the best global score
   at 100k and 512k (ρ 0.33–0.34 against 0.19–0.21 for t-SNE), at under half of manifolds-rs
   t-SNE's time and a third of its memory. It also leaves the fewest orphans and stranded points at
-  every N (10k 3.7% / 3.0%, 100k 6.8% / 5.9%, 512k 9.5% / 9.3%).
+  every N (10k 2.2% / 0.7%, 100k 4.1% / 2.2%, 512k 9.5% / 9.3%); up to 200k its repair judges
+  points by the lists of a second, wider kNN search.
 - AnchorMap keeps the most global structure at 10k (ρ 0.37) and is second at 100k and 512k. Its
   local score is 0.03 below t-SNE and NCVis+ at 100k and 512k, and 0.05–0.07 below at 10k. It is
   slow at small N (26 s at 10k, where all but openTSNE take under 6 s) and needs the most memory
