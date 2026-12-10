@@ -23,44 +23,37 @@ graph (default parameters); AnchorMap and lance build their own. Tables per N:
 
 | method | combined 10k / 100k / 512k | local | global | orphans | stranded | fit time | peak RAM |
 |---|---|---|---|---|---|---|---|
-| [ncvis-plus](https://github.com/SeanPedersen/ncvis-plus) | **0.91** / **1.00** / **1.00** | **0.9799** | **0.336** | **9.5%** | **9.3%** | 31.5 s | 2.1 GB |
-| [anchormap](https://github.com/jacobgil/anchormap) | 0.88 / 0.93 / 0.86 | 0.9408 | 0.290 | 29.5% | 47.7% | 146 s | 9.0 GB |
-| mrs-tsne-fft | 0.67 / 0.76 / 0.71 | 0.9683 | 0.188 | 28.9% | 45.7% | 73 s | 5.6 GB |
-| opentsne-fft | 0.67 / 0.73 / 0.67 | 0.9705 | 0.168 | 21.6% | 36.4% | 242 s | 4.2 GB |
-| mrs-dreams-fft | 0.74 / 0.66 / 0.64 | 0.9394 | 0.176 | 46.9% | 68.5% | 75 s | 5.4 GB |
-| lance | 0.73 / 0.89 / 0.57 | 0.9354 | 0.141 | 38.2% | 47.2% | 40 s | 1.7 GB |
-| umap-learn | 0.44 / 0.44 / 0.45 | 0.8887 | 0.114 | 75.5% | 87.8% | 43 s | 2.3 GB |
-| ncvis | 0.52 / 0.48 / 0.42 | 0.9275 | 0.067 | 70.3% | 82.2% | 23 s | 1.8 GB |
-| mrs-umap | 0.36 / 0.38 / 0.36 | 0.8548 | 0.093 | 76.9% | 89.0% | 18 s | 1.8 GB |
-| pca | 0.34 / 0.33 / 0.31 | 0.6443 | 0.234 | 96.0% | 98.6% | 1.4 s | 1.7 GB |
-| mrs-pacmap | 0.30 / 0.29 / 0.34 | 0.8435 | 0.092 | 85.7% | 93.9% | 120 s | 8.6 GB |
+| lance | **0.95** / **0.99** / **0.99** | 0.9750 | **0.480** | **6.3%** | **6.2%** | 43.7 s | 1.8 GB |
+| [ncvis-plus](https://github.com/SeanPedersen/ncvis-plus) | 0.91 / 0.84 / 0.83 | **0.9803** | 0.336 | 9.5% | 9.3% | 31.4 s | 2.1 GB |
+| [anchormap](https://github.com/jacobgil/anchormap) | 0.88 / 0.78 / 0.71 | 0.9408 | 0.290 | 29.5% | 47.7% | 146 s | 9.0 GB |
+| mrs-tsne-fft | 0.67 / 0.67 / 0.63 | 0.9683 | 0.188 | 28.9% | 45.7% | 73 s | 5.6 GB |
+| opentsne-fft | 0.67 / 0.66 / 0.61 | 0.9705 | 0.168 | 21.6% | 36.4% | 242 s | 4.2 GB |
+| mrs-dreams-fft | 0.74 / 0.59 / 0.57 | 0.9394 | 0.176 | 46.9% | 68.5% | 75 s | 5.4 GB |
+| umap-learn | 0.44 / 0.42 / 0.42 | 0.8887 | 0.114 | 75.5% | 87.8% | 43 s | 2.3 GB |
+| ncvis | 0.52 / 0.47 / 0.42 | 0.9275 | 0.067 | 70.3% | 82.2% | 23 s | 1.8 GB |
+| mrs-umap | 0.36 / 0.36 / 0.34 | 0.8548 | 0.093 | 76.9% | 89.0% | 18 s | 1.8 GB |
+| mrs-pacmap | 0.30 / 0.29 / 0.33 | 0.8435 | 0.092 | 85.7% | 93.9% | 120 s | 8.6 GB |
+| pca | 0.34 / 0.23 / 0.20 | 0.6443 | 0.234 | 96.0% | 98.6% | 1.4 s | 1.7 GB |
 
-All columns after *combined* are at N = 512k. **combined** is the mean of local and global, each
-min-max scaled across these methods at that N, so it ranks methods within one N only.
-Seed sd ≤ 0.004 local and ≤ 0.027 global, except lance at 512k (global 0.141 ± 0.061).
+All columns after *combined* are means at N = 512k. **combined** is the mean of local and global,
+each min-max scaled across these methods at that N, so it ranks methods within one N only.
 
-- NCVis+ (global term after AnchorMap and an orphan repair after the layout, ncvis-plus afcafe1)
-  ranks first on combined at every N: the best local score at every N and the best global score
-  at 100k and 512k (ρ 0.33–0.34 against 0.19–0.21 for t-SNE), at under half of manifolds-rs
-  t-SNE's time and a third of its memory. It also leaves the fewest orphans and stranded points at
-  every N (10k 2.2% / 0.7%, 100k 4.1% / 2.2%, 512k 9.5% / 9.3%); up to 200k its repair judges
-  points by the lists of a second, wider kNN search.
-- AnchorMap keeps the most global structure at 10k (ρ 0.37) and is second at 100k and 512k. Its
-  local score is 0.03 below t-SNE and NCVis+ at 100k and 512k, and 0.05–0.07 below at 10k. It is
-  slow at small N (26 s at 10k, where all but openTSNE take under 6 s) and needs the most memory
-  at 512k.
-- Among the others, openTSNE leaves the fewest misplaced points at 512k. manifolds-rs t-SNE is 0.002 lower locally,
-  keeps more global structure and takes 30% of openTSNE's time, but leaves a third more orphans.
-- lance (an older build than the one NCVis+'s repair was modelled on) leaves the fewest orphans
-  after NCVis+ at 10k and 100k (it optimises against them), but its global score at 512k varies
-  widely across seeds.
-- DREAMS (t-SNE pulled towards PCA) ranks above plain t-SNE only at 10k, trading local for global structure.
-- The UMAPs, PaCMAP and stock NCVis are below t-SNE on both axes at every N.
+- Lance (b7f88df) ranks first on combined at every N, with the highest global score at 100k and
+  512k (ρ 0.433 and 0.480). At 512k it leaves 6.3% orphans and 6.2% stranded, down from
+  38.2% and 47.2% in the older build; its global score rises from 0.141 ± 0.061 to 0.480 ± 0.004.
+- NCVis+ (edc8f84, implementation afcafe1) has the highest local score at every N, and is faster
+  than lance at 100k and 512k. Its orphan / stranded shares are 2.1% / 0.6% at 10k,
+  4.1% / 2.1% at 100k and 9.5% / 9.3% at 512k.
+- AnchorMap keeps the most global structure at 10k (ρ 0.369). Among the other methods, openTSNE
+  leaves the fewest misplaced points at 512k; manifolds-rs t-SNE keeps more global structure and
+  takes 30% of openTSNE's time, but leaves more orphans.
+- DREAMS ranks above plain t-SNE only at 10k. The UMAPs, PaCMAP and stock NCVis are below t-SNE
+  on both axes at every N.
 
 Caveats:
-- Hartmut carried background load during the AnchorMap and current NCVis+ runs (one core busy with a
-  foreign process): a control run of mrs-tsne-fft at 100k
-  took 18–19 s against 15.4 s in the original sweep, so AnchorMap's times are up to ~20% high.
+- Lance and NCVis+ were rerun on hartmut on 2026-12-10; other methods are from earlier runs.
+  The host carried background load during these and the AnchorMap runs, so timings may be affected.
+  An earlier mrs-tsne-fft control at 100k took 18–19 s against 15.4 s in the original sweep.
 - AnchorMap runs its CPU engine with its own defaults, kNN included. Its 0.1.0 release crashes when faiss
   HNSW returns incomplete neighbour lists; the adapter recomputes those rows exactly (a few hundred
   of 100k points).
