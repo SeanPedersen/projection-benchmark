@@ -10,7 +10,7 @@ It is an N² brute force, paid once per dataset. Above `anchors_above_n` points,
 local scores are still estimated on `anchor_rows` fixed anchor points (ranks stay exact over all N).
 
 `local` = mean trustworthiness over `k_local`; `global` = random-pair Spearman ρ.
-`METRICS_VERSION` changes whenever a score's definition does, so stored scores get recomputed.
+`METRICS_VERSION` changes when the set of scores or their definitions change, so stored scores get recomputed.
 """
 
 from dataclasses import dataclass
@@ -23,7 +23,7 @@ from drbench.metrics import global_geometry as gg
 from drbench.metrics import local, structure
 from drbench.metrics.neighbors import exact_knn, lowdim_knn, neighbor_ranks
 
-METRICS_VERSION = 3
+METRICS_VERSION = 4
 ANCHOR_SEED = 0
 
 
@@ -45,8 +45,12 @@ class Reference:
     triplets: gg.TripletReference
 
 
+def input_rank_width(config: MetricsConfig) -> int:
+    return max(config.k_max, *local.ADJACENCY_FIELDS.values())
+
+
 def knn_width(config: MetricsConfig) -> int:
-    return max(config.k_max, structure.TRUE_NEIGHBORS)
+    return max(input_rank_width(config), structure.TRUE_NEIGHBORS)
 
 
 def build_reference(X: np.ndarray, config: MetricsConfig) -> Reference:
@@ -113,7 +117,7 @@ def evaluate(X: np.ndarray, Y: np.ndarray, reference: Reference, config: Metrics
     rows = anchor_rows(n_points, config)
     anchors = slice(None) if rows is None else rows
     map_knn = lowdim_knn(Y, max(config.k_max, structure.MAP_NEIGHBORS))
-    hd_neighbors = reference.knn[anchors, : config.k_max]
+    hd_neighbors = reference.knn[anchors, : input_rank_width(config)]
     ranks_hd = neighbor_ranks(X, map_knn[anchors, : config.k_max], config.chunk_rows, rows)
     ranks_ld = neighbor_ranks(Y, hd_neighbors, config.chunk_rows, rows)
 
@@ -123,6 +127,7 @@ def evaluate(X: np.ndarray, Y: np.ndarray, reference: Reference, config: Metrics
         scores[f"trust_{k}"] = local.trustworthiness(ranks_hd, k, n_points)
         scores[f"continuity_{k}"] = local.continuity(ranks_ld, k, n_points)
     scores[f"recall_{config.recall_k}"] = local.knn_recall(ranks_hd, config.recall_k)
+    scores |= local.adjacency_scores(ranks_ld)
     scores["pair_rho"] = gg.pair_spearman(reference.pairs, Y)
     scores["triplet_acc"] = gg.triplet_accuracy(reference.triplets, Y)
     scores |= structure.structure_scores(map_knn, reference.knn)

@@ -54,3 +54,23 @@ def test_anchor_only_knn_cache_is_rebuilt_for_all_points(tmp_path):
     reloaded, extended = load_reference(path, X, ANCHORED)
     assert extended
     np.testing.assert_array_equal(reloaded.knn, full.knn)
+
+
+def test_adjacency_uses_exact_map_ranks_for_the_selected_input_neighbors(tmp_path):
+    X = np.random.default_rng(2).standard_normal((200, 8))
+    Y = X[:, :2]
+    reference = reference_for(X, tmp_path / "reference.npz", ANCHORED)
+    scores = evaluate(X, Y, reference, ANCHORED)
+
+    anchors = anchor_rows(len(X), ANCHORED)
+    input_distances = np.linalg.norm(X[anchors, None] - X[None, :], axis=2)
+    map_distances = np.linalg.norm(Y[anchors, None] - Y[None, :], axis=2)
+    query_rows = np.arange(len(anchors))
+    input_distances[query_rows, anchors] = np.inf
+    map_distances[query_rows, anchors] = np.inf
+    input_order = input_distances.argsort(axis=1)
+    map_order = map_distances.argsort(axis=1)
+
+    for k in (1, 5, 10):
+        expected = (input_order[:, k - 1, None] == map_order[:, :2 * k]).any(axis=1).mean()
+        assert scores[f"nn{k}"] == expected

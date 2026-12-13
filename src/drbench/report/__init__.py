@@ -7,7 +7,7 @@ import numpy as np
 
 from drbench import datasets
 from drbench.config import Config
-from drbench.metrics import structure
+from drbench.metrics import local, structure
 from drbench.report.plots import plot_pareto, plot_thumbnails
 from drbench.report.tables import Summary, summarize, write_csv
 from drbench.runner.records import RunKey
@@ -34,7 +34,8 @@ def table_row(s: Summary, k_local: tuple[int, ...]) -> list[str]:
         with_sd("local"), with_sd("global"),
         *[format_score(mean, f"trust_{k}") for k in k_local],
         *[format_score(mean, f"continuity_{k}") for k in k_local],
-        format_score(mean, recall), with_sd("triplet_acc"),
+        format_score(mean, recall), *[with_sd(field) for field in local.ADJACENCY_FIELDS],
+        with_sd("triplet_acc"),
         *[f"{mean[name]:.2%}" if name in mean else MISSING for name in ("orphans", "stranded")],
         f"{s.n_ok}/{s.n_failed}",
     ]
@@ -43,7 +44,7 @@ def table_row(s: Summary, k_local: tuple[int, ...]) -> list[str]:
 def markdown_table(summaries: list[Summary], k_local: tuple[int, ...]) -> str:
     columns = ["algorithm", "library", "fit s", "peak MB", "local", "global",
                *[f"T@{k}" for k in k_local], *[f"C@{k}" for k in k_local],
-               "recall", "triplet", "orphans", "stranded", "ok/failed"]
+               "recall", *[field.upper() for field in local.ADJACENCY_FIELDS], "triplet", "orphans", "stranded", "ok/failed"]
     rows = [columns, ["---"] * len(columns), *[table_row(s, k_local) for s in summaries]]
     return "\n".join("| " + " | ".join(cells) + " |" for cells in rows)
 
@@ -57,7 +58,7 @@ def report_header(config: Config) -> str:
         f"**global** = Spearman ρ of original vs 2D distances over {metrics.n_random_pairs:,} random pairs. "
         f"**triplet** = share of {metrics.n_triplets:,} random triplets whose closer pair is the same in both spaces. "
         "T = trustworthiness, C = continuity. Cost = median over seeds; scores = mean ± sd. "
-        f"{structure.DEFINITION}\n"
+        f"{local.ADJACENCY_DEFINITION} {structure.DEFINITION}\n"
     )
 
 

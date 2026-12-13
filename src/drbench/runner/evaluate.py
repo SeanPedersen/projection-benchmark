@@ -14,6 +14,7 @@ import numpy as np
 from drbench import datasets
 from drbench.config import Config
 from drbench.metrics import METRICS_VERSION, evaluate, reference_for
+from drbench.metrics.local import ADJACENCY_FIELDS
 from drbench.runner.records import (
     RunKey,
     append_jsonl,
@@ -60,5 +61,6 @@ def evaluate_pending(config: Config) -> None:
             record = key.as_dict() | scores | {"epochs": runs[key].get("epochs"),
                                                  "eval_s": time.perf_counter() - started}
             append_jsonl(metrics_path(run.results_dir), record)
+            adjacency = " ".join(f"{field.upper()}={scores[field]:.4f}" for field in ADJACENCY_FIELDS)
             print(f"  {key.algorithm} seed={key.seed} ×{key.budget:g}: local={scores['local']:.4f} "
-                  f"global={scores['global']:.4f} ({record['eval_s']:.0f}s)", flush=True)
+                  f"global={scores['global']:.4f} {adjacency} ({record['eval_s']:.0f}s)", flush=True)

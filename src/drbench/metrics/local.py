@@ -7,6 +7,13 @@
 
 import numpy as np
 
+ADJACENCY_RANK_FACTOR = 2
+ADJACENCY_FIELDS = {f"nn{k}": k for k in (1, 5, 10)}
+ADJACENCY_DEFINITION = (
+    "NNk is the share of points whose k-th nearest input-space neighbour "
+    f"ranks among the {ADJACENCY_RANK_FACTOR}k nearest map neighbours."
+)
+
 
 def rank_penalty_score(ranks: np.ndarray, k: int, n_points: int | None = None) -> float:
     """1 - normalised sum of rank excess over k (Venna & Kaski); `ranks` are in the *other* space.
@@ -30,3 +37,11 @@ def continuity(ranks_ld_of_hd_neighbors: np.ndarray, k: int, n_points: int | Non
 
 def knn_recall(ranks_hd_of_ld_neighbors: np.ndarray, k: int) -> float:
     return float((ranks_hd_of_ld_neighbors[:, :k] <= k).mean())
+
+
+def adjacency_scores(ranks_ld_of_hd_neighbors: np.ndarray) -> dict[str, float]:
+    """Fraction within the map rank cutoff for each selected input neighbour."""
+    return {
+        field: float((ranks_ld_of_hd_neighbors[:, k - 1] <= ADJACENCY_RANK_FACTOR * k).mean())
+        for field, k in ADJACENCY_FIELDS.items()
+    }
